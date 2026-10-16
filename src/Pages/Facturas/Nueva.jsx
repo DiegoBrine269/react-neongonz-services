@@ -20,7 +20,7 @@ import { toast } from "react-toastify";
 export function Nueva() {
     const navigate = useNavigate();
 
-    const { token, fetchCustomers, customers, setLoading, servicios, fetchServicios, productos, fetchProductos, isLoading } = useContext(AppContext);
+    const { loading, token, fetchCustomers, customers, setLoading, servicios, fetchServicios, productos, fetchProductos, isLoading } = useContext(AppContext);
     const [formData, setFormData] = useState({
         customer_id: "",
         payment_form: "",
@@ -298,9 +298,9 @@ export function Nueva() {
                 </fieldset>
 
                 <div className="contenedor-botones">
-                    <button className="btn" type="submit" disabled={fields.length === 0 || isLoading}>
+                    {!loading &&<button className="btn" type="submit" disabled={fields.length === 0 || loading}>
                         Emitir factura
-                    </button>
+                    </button>}
                 </div>
             </form>
 

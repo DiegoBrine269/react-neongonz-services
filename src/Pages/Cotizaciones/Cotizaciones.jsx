@@ -230,13 +230,16 @@ export default function Cotizaciones() {
         try {
             setLoading(true);
             const response = await clienteAxios.get(`/api/billings/${id}`, {
+                params: { download: true },
                 responseType: "blob",
-                ...requestHeader
+                ...requestHeader,
             });
 
             const disposition = response.headers["content-disposition"] || "";
-            const match = disposition.match(/filename\*=UTF-8''([^;]+)|filename="([^"]+)"/i);
-            const fileName = decodeURIComponent(match?.[1] || match?.[2] || `SAT.zip`);
+            const match = disposition.match(
+                /filename\*=(?:UTF-8|utf-8)''([^;]+)|filename="?([^";]+)"?/i,
+            );
+            const fileName = decodeURIComponent(match?.[1] || match?.[2] || "SAT.zip");
 
             const blob = new Blob([response.data], {
                 type: "application/zip",
@@ -251,8 +254,14 @@ export default function Cotizaciones() {
             a.remove();
             window.URL.revokeObjectURL(url);
         } catch (error) {
-            console.error("Error fetching data:", error);
-            toast.error("Error al descargar los archivos");
+            let message = "Error al descargar los archivos";
+            const data = error.response?.data;
+            if (data instanceof Blob) {
+                try {
+                    message = JSON.parse(await data.text()).error || message;
+                } catch {}
+            }
+            toast.error(message);
         }
         finally {
             setLoading(false);
@@ -1227,7 +1236,7 @@ export default function Cotizaciones() {
                     </label>
                     <select
                         id="customer"
-                        // value={formData.payment_form || ''}
+                        value={formData.customer_id || ''}
                         onChange={(e) =>
                             setFormData({
                                 ...formData,
