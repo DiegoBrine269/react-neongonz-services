@@ -1,4 +1,4 @@
-import { useEffect, useState, useContext, use } from "react";
+import { useEffect, useState, useContext } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import clienteAxios from "@/config/axios";
 import { toast } from "react-toastify";
@@ -152,6 +152,7 @@ export default function Editar() {
                 )
             );
 
+            console.log(res.data);
 
             setVehiculosPendientes(res.data);
             
@@ -216,7 +217,7 @@ export default function Editar() {
                 lanzarError = true;
                 return;
             }
-            sub += parseInt(s.price);
+            sub += parseFloat(s.price);
         });
 
         if(lanzarError)
@@ -248,11 +249,10 @@ export default function Editar() {
             <h2 className="title-2">Editar {cotizacion?.invoice_number}</h2>
             <form action="">
                 {/* Este div no es visible para aquellas cotizaciones que estén en la etapa de factura en adelante */}
-                {
-                    (cotizacion?.status === 'envio' || cotizacion?.status === 'oc') &&
+                {(cotizacion?.status === "envio" ||
+                    cotizacion?.status === "oc") && (
                     <div className="border-1 border-neutral-400 p-2 rounded my-4">
-                    <h3 className="title-3">Información del documento</h3>
-                    
+                        <h3 className="title-3">Información del documento</h3>
                         <label htmlFor="centre_id" className="label">
                             Centro
                         </label>
@@ -260,7 +260,6 @@ export default function Editar() {
                             <option value="">{cotizacion?.centre.name}</option>
                         </select>
                         <ErrorLabel>{errors?.centre_id}</ErrorLabel>
-
                         <label htmlFor="date" className="label">
                             Fecha
                         </label>
@@ -268,43 +267,58 @@ export default function Editar() {
                             type="date"
                             id="date"
                             value={formData.date}
-                            onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                            onChange={(e) =>
+                                setFormData({
+                                    ...formData,
+                                    date: e.target.value,
+                                })
+                            }
                         />
                         <ErrorLabel>{errors?.date}</ErrorLabel>
-
                         <label className="label" htmlFor="correo">
                             Destinatario
                         </label>
                         <select
                             id="centre_id"
                             className="input"
-                            value={formData.responsible_id ?? cotizacion?.responsible_id ?? ""}
-                            onChange={(e) => setFormData({...formData, responsible_id: e.target.value})}
-
+                            value={
+                                formData.responsible_id ??
+                                cotizacion?.responsible_id ??
+                                ""
+                            }
+                            onChange={(e) =>
+                                setFormData({
+                                    ...formData,
+                                    responsible_id: e.target.value,
+                                })
+                            }
                         >
                             <option value="" disabled>
                                 Seleccione un destinatario
                             </option>
                             {responsables
                                 .filter((responsable) =>
-                                    centro?.responsibles?.some(r => r.id === responsable.id)
+                                    centro?.responsibles?.some(
+                                        (r) => r.id === responsable.id,
+                                    ),
                                 )
                                 .map((responsable) => (
-                                    <option key={responsable.id} value={responsable.id}>
+                                    <option
+                                        key={responsable.id}
+                                        value={responsable.id}
+                                    >
                                         {responsable.name}
                                     </option>
                                 ))}
                         </select>
                         <ErrorLabel>{errors?.responsible_id}</ErrorLabel>
-
                         {/* Subtotal */}
-                        <div className="sticky top-0 text-right my-3">
+                        <div className="sticky top-0 text-right my-3 z-10">
                             <AnimatedAmount
                                 keyProp={subTotal}
                                 label={`Subtotal: ${formatearDinero(subTotal)}`}
                             />
                         </div>
-
                         <label
                             htmlFor="seleccionar-todo"
                             className="flex gap-1 justify-end items-center mt-0"
@@ -315,83 +329,88 @@ export default function Editar() {
                                 id="seleccionar-todo"
                                 checked={seleccionarTodo}
                                 onChange={() => {
-
                                     const nuevoValor = !seleccionarTodo;
                                     setSeleccionarTodo(nuevoValor);
-                                    if(nuevoValor)
+                                    if (nuevoValor)
                                         selectAll(vehiculosPendientes);
-                                    else
-                                        clear();
-                                    
-                                    
+                                    else clear();
                                 }}
                             />
                             <span className="text">Seleccionar todo</span>
                         </label>
 
-
                         {proyectosPendientes?.map((p) => (
                             <div
                                 key={p.id}
-                                className="border-1 border-neutral-400 p-2 rounded my-4"
+                                className="border border-neutral-400 p-2 rounded my-4"
                             >
                                 <TitleCheckBox
-                                    name= {p.id}
-                                    label= {`${p.service} (${format(p.date,"full","es")})`}
+                                    id={p.service_id}
+                                    name={p.id}
+                                    label={`${p.service} (${format(p.date, "full", "es")})`}
                                     checked={checkedMap[p.id] || false}
-                                    onChange={handleCheckboxChange(p.id, vehiculosPendientes, toggle)}
+                                    onChange={handleCheckboxChange(
+                                        p.id,
+                                        vehiculosPendientes,
+                                        toggle,
+                                    )}
                                 />
 
                                 <div className="flex flex-col gap-2">
                                     {(() => {
-                                        
-                                        const agrupados ={};
+                                        const agrupados = {};
 
-                                        vehiculosPendientes?.forEach(
-                                            (v) => {
-                                                // debugger;
-                                                if (v.project.id === p.id) {
-                                                    if (!agrupados[v.type]) {
-                                                        agrupados[v.type] = [];
-                                                    }
-                                                    agrupados[v.type].push(v);
-                                                }                                        
+                                        vehiculosPendientes?.forEach((v) => {
+                                            // debugger;
+                                            if (v.project.id === p.id) {
+                                                if (!agrupados[v.type]) {
+                                                    agrupados[v.type] = [];
+                                                }
+                                                agrupados[v.type].push(v);
                                             }
-                                        );
+                                        });
 
-                                                    
                                         // 2. Renderizar los grupos
-                                        return Object.entries(agrupados).map(([tipo, vehiculos]) => (
-                                            <div key={tipo}>
-                                                <p className="text font-bold mt-1">
-                                                    {tipo}
-                                                </p>
-                                                <div className="flex gap-1 flex-wrap pl-2">
-                                                    {vehiculos.map((v) => {
-                                                        // debugger;
-                                                        // if(idsPreviamenteSeleccionados.includes(v.id))
-                                                        //     toggle(v);
+                                        return Object.entries(agrupados).map(
+                                            ([tipo, vehiculos]) => (
+                                                <div key={tipo}>
+                                                    <p className="text font-bold mt-1">
+                                                        {tipo}
+                                                    </p>
+                                                    <div className="flex gap-1 flex-wrap pl-2">
+                                                        {vehiculos.map((v) => {
+                                                            // debugger;
+                                                            // if(idsPreviamenteSeleccionados.includes(v.id))
+                                                            //     toggle(v);
 
-                                                        return <PeerLabel
-                                                            key={v.id}
-                                                            value={v.id}
-                                                            label={v.eco}
-                                                            checked={isSelected(v)}
-                                                            onChange={() => toggle(v)}
-                                                        />
-                                                    })}
+                                                            return (
+                                                                <PeerLabel
+                                                                    key={v.id}
+                                                                    value={v.id}
+                                                                    label={
+                                                                        v.eco
+                                                                    }
+                                                                    checked={isSelected(
+                                                                        v,
+                                                                    )}
+                                                                    onChange={() =>
+                                                                        toggle(
+                                                                            v,
+                                                                        )
+                                                                    }
+                                                                />
+                                                            );
+                                                        })}
+                                                    </div>
                                                 </div>
-                                            </div>
-                                    ));
+                                            ),
+                                        );
                                     })()}
                                 </div>
-
                             </div>
                         ))}
-
-
                     </div>
-                }
+                )}
 
                 <div className="border border-neutral-400 p-2 rounded my-4">
                     <OtrosDatos
@@ -403,20 +422,14 @@ export default function Editar() {
                 </div>
 
                 {/* {selected.length > 0 && ( */}
-                    <div className="contenedor-botones">
-                        
-
-                        <button
-                            className="btn mt-4"
-                            onClick={handleSubmit}
-                        >
-                            <Printer />
-                            Actualizar
-                        </button>
-                    </div>
+                <div className="contenedor-botones">
+                    <button className="btn mt-4" onClick={handleSubmit}>
+                        <Printer />
+                        Actualizar
+                    </button>
+                </div>
                 {/* )} */}
             </form>
-
         </>
     );
 }
