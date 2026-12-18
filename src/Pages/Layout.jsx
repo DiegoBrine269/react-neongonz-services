@@ -18,10 +18,10 @@ export default function Layout() {
     return (
         <>
             {/* Activar en navidad */}
-            {/* <Snowfall
+            <Snowfall
                 className="pointer-events-none fixed inset-0 w-full"
                 snowflakeCount={120}
-            />   */}
+            />  
             {/* {loading && (
                 <div className="fixed inset-0 z-50 flex flex-col gap-3 items-center justify-center bg-black/75">
                     <PacmanLoader color="#ffffff" />
